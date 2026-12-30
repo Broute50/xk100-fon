@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
-from backtest_all_6 import STRATEGY_NAMES, prepare_all_indicators
+from backtest_all_6 import STRATEGY_NAMES, prepare_all_indicators, simulate_s5, simulate_standard
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -84,7 +84,28 @@ def analyze_stock_signals(df: pd.DataFrame, strat_no: int) -> pd.DataFrame:
     return ind
 
 
-def compute_radar_info(ind: pd.DataFrame, meta: Dict[str, Any]) -> Dict[str, Any]:
+def compute_3y_5y_benchmarks(ind: pd.DataFrame, strat_no: int, latest_ts: pd.Timestamp) -> Dict[str, Optional[float]]:
+    """Seçili stratejinin son 3 yıllık ve son 5 yıllık Strateji Getirisi (%) ile Al-Tut Getirisini (%) hesaplar."""
+    start_3y = pd.Timestamp(year=latest_ts.year - 3, month=latest_ts.month, day=min(latest_ts.day, 28))
+    start_5y = pd.Timestamp(year=latest_ts.year - 5, month=latest_ts.month, day=min(latest_ts.day, 28))
+    valid_col = "rsiEma150" if strat_no == 6 else "sma150"
+
+    if strat_no == 5:
+        r3 = simulate_s5(ind, start_3y)
+        r5 = simulate_s5(ind, start_5y)
+    else:
+        r3 = simulate_standard(ind, f"s{strat_no}Al", f"s{strat_no}Sat", valid_col, start_3y)
+        r5 = simulate_standard(ind, f"s{strat_no}Al", f"s{strat_no}Sat", valid_col, start_5y)
+
+    return {
+        "strat_3y": r3["Getiri (%)"] if r3 is not None else None,
+        "altut_3y": r3["Al-Tut (%)"] if r3 is not None else None,
+        "strat_5y": r5["Getiri (%)"] if r5 is not None else None,
+        "altut_5y": r5["Al-Tut (%)"] if r5 is not None else None,
+    }
+
+
+def compute_radar_info(ind: pd.DataFrame, meta: Dict[str, Any], bench: Dict[str, Optional[float]]) -> Dict[str, Any]:
     """Son bar itibarıyla hissenin kendi şampiyon stratejisindeki sinyale yakınlık durumunu özetler."""
     last = ind.iloc[-1]
     prev = ind.iloc[-2] if len(ind) >= 2 else last
@@ -185,6 +206,10 @@ def compute_radar_info(ind: pd.DataFrame, meta: Dict[str, Any]) -> Dict[str, Any
         "oncelik_puani": meta["oncelik_puani"],
         "backtest_getiri": meta["backtest_getiri_yuzde"],
         "backtest_sharpe": meta["backtest_sharpe"],
+        "strat_3y": bench["strat_3y"],
+        "altut_3y": bench["altut_3y"],
+        "strat_5y": bench["strat_5y"],
+        "altut_5y": bench["altut_5y"],
         "fiyat": round(close, 2),
         "gunluk_degisim": round(daily_chg, 2),
         "sma150": round(sma150, 2) if pd.notna(sma150) else None,
@@ -339,6 +364,12 @@ def update_fund_ledger(reset: bool = False) -> Tuple[Dict[str, Any], List[Dict[s
     latest_market_ts = sorted_market_dates[-1]
     latest_date_str = latest_market_ts.strftime("%Y-%m-%d")
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    # Her hisse için seçili stratejisinin güncel 3 Yıllık ve 5 Yıllık (Strateji % ve Al-Tut %) kazançlarını hesapla
+    benchmarks_map: Dict[str, Dict[str, Optional[float]]] = {}
+    for sym, ind in timelines.items():
+        s_no = int(universe_map[sym]["strateji_no"])
+        benchmarks_map[sym] = compute_3y_5y_benchmarks(ind, s_no, latest_market_ts)
 
     # İlk kurulum veya sıfırlama
     if reset or (not STATE_PATH.exists()):
@@ -586,12 +617,17 @@ def update_fund_ledger(reset: bool = False) -> Tuple[Dict[str, Any], List[Dict[s
                         state["cash"] = max(0.0, float(state["cash"]) - total_cost)
                         state["total_commission_paid"] = float(state["total_commission_paid"]) + comm
 
+                        b_info = benchmarks_map.get(sym, {})
                         open_pos[sym] = {
                             "sembol": sym,
                             "sirket": meta["sirket"],
                             "sektor": meta["sektor"],
                             "strateji_no": int(meta["strateji_no"]),
                             "strateji_adi": meta["strateji_adi"],
+                            "strat_3y": b_info.get("strat_3y"),
+                            "altut_3y": b_info.get("altut_3y"),
+                            "strat_5y": b_info.get("strat_5y"),
+                            "altut_5y": b_info.get("altut_5y"),
                             "giris_sinyal_tarihi": prev_ts.strftime("%Y-%m-%d"),
                             "giris_tarihi": day_str,
                             "giris_fiyati": round(open_px, 4),
@@ -710,6 +746,19 @@ def update_fund_ledger(reset: bool = False) -> Tuple[Dict[str, Any], List[Dict[s
             state["last_run_timestamp"] = now_str
             STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    # Mevcut açık pozisyonlara, bekleyen emirlere ve işlem kayıtlarına güncel 3Y/5Y verilerini ekle
+    for sym, pos in state.get("open_positions", {}).items():
+        if sym in benchmarks_map:
+            pos.update(benchmarks_map[sym])
+    for p_ord in state.get("pending_orders", []):
+        sym = p_ord.get("sembol")
+        if sym in benchmarks_map:
+            p_ord.update(benchmarks_map[sym])
+    for ev in state.get("trade_events", []):
+        sym = ev.get("sembol")
+        if sym in benchmarks_map and "strat_3y" not in ev:
+            ev.update(benchmarks_map[sym])
+
     # 85 Şampiyon Hisse Canlı Radar Listesini Hazırla
     radar_rows: List[Dict[str, Any]] = []
     open_syms = set(state["open_positions"].keys())
@@ -717,7 +766,7 @@ def update_fund_ledger(reset: bool = False) -> Tuple[Dict[str, Any], List[Dict[s
         ind = timelines.get(sym)
         if ind is None or ind.empty:
             continue
-        r_info = compute_radar_info(ind, meta)
+        r_info = compute_radar_info(ind, meta, benchmarks_map.get(sym, {}))
         r_info["fonda_acik_mi"] = sym in open_syms
         radar_rows.append(r_info)
 
@@ -1053,13 +1102,16 @@ def render_pwa_files(state: Dict[str, Any], radar_rows: List[Dict[str, Any]]) ->
         <table>
           <thead>
             <tr>
-              <th>Tarih</th>
+            <th>Tarih</th>
               <th>İşlem</th>
               <th>Sembol</th>
+              <th>Alım Stratejisi</th>
+              <th>3Y (Strateji / Al-Tut)</th>
+              <th>5Y (Strateji / Al-Tut)</th>
               <th>Fiyat (₺)</th>
               <th>Tutar (₺)</th>
               <th>Net K/Z (%)</th>
-              <th>Strateji / Açıklama</th>
+              <th>Açıklama</th>
             </tr>
           </thead>
           <tbody id="tradesBody"></tbody>
@@ -1097,8 +1149,9 @@ def render_pwa_files(state: Dict[str, Any], radar_rows: List[Dict[str, Any]]) ->
               <th>Fiyat (₺)</th>
               <th>Günlük</th>
               <th>Şampiyon Strateji</th>
+              <th>3Y (Strateji / Al-Tut)</th>
+              <th>5Y (Strateji / Al-Tut)</th>
               <th>Öncelik</th>
-              <th>5Y Backtest</th>
             </tr>
           </thead>
           <tbody id="radarBody"></tbody>
@@ -1134,9 +1187,21 @@ def render_pwa_files(state: Dict[str, Any], radar_rows: List[Dict[str, Any]]) ->
 const PAYLOAD = {payload_json};
 const S = PAYLOAD.state;
 const RADAR = PAYLOAD.radar;
+const BENCH_BY_SYM = Object.fromEntries(RADAR.map(r => [r.sembol, r]));
 
 const fmtTL = (v, dec=2) => Number(v || 0).toLocaleString("tr-TR", {{minimumFractionDigits: dec, maximumFractionDigits: dec}}) + " ₺";
 const fmtPct = (v, dec=2) => (Number(v||0) > 0 ? "+" : "") + Number(v || 0).toLocaleString("tr-TR", {{minimumFractionDigits: dec, maximumFractionDigits: dec}}) + "%";
+const fmtOptPct = (v, dec=1) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "-" : fmtPct(v, dec);
+
+function getBench(obj) {{
+  const fb = BENCH_BY_SYM[obj.sembol] || {{}};
+  return {{
+    s3: obj.strat_3y !== undefined && obj.strat_3y !== null ? obj.strat_3y : fb.strat_3y,
+    b3: obj.altut_3y !== undefined && obj.altut_3y !== null ? obj.altut_3y : fb.altut_3y,
+    s5: obj.strat_5y !== undefined && obj.strat_5y !== null ? obj.strat_5y : fb.strat_5y,
+    b5: obj.altut_5y !== undefined && obj.altut_5y !== null ? obj.altut_5y : fb.altut_5y,
+  }};
+}}
 
 function initHero() {{
   const navArr = S.nav_history || [];
@@ -1210,10 +1275,16 @@ function initHero() {{
     document.getElementById("pendingCount").textContent = `${{pend.length}} Sinyal`;
     document.getElementById("pendingList").innerHTML = pend.map(p => {{
       const pillCls = p.tip === "AL" ? "pill-buy" : (p.tip.includes("SAT") ? "pill-sell" : "pill-warn");
+      const bn = getBench(p);
       return `<div class="pend-item">
         <div>
-          <div><span class="pill ${{pillCls}}">${{p.tip}}</span> <strong style="margin-left:6px;">${{p.sembol}}</strong> <span style="color:var(--muted);font-size:0.76rem;">(${{p.strateji_adi}})</span></div>
-          <div style="font-size:0.76rem;color:var(--muted);margin-top:3px;">${{p.aciklama}}</div>
+          <div><span class="pill ${{pillCls}}">${{p.tip}}</span> <strong style="margin-left:6px;">${{p.sembol}}</strong> <span style="color:var(--blue);font-size:0.76rem;font-weight:600;">(${{p.strateji_adi}})</span></div>
+          <div style="font-size:0.74rem;color:var(--text);margin-top:4px;">
+            <strong>3Y:</strong> Strateji <span class="${{(bn.s3||0)>=0?'pos':'neg'}}">${{fmtOptPct(bn.s3)}}</span> / Al-Tut <span class="${{(bn.b3||0)>=0?'pos':'neg'}}">${{fmtOptPct(bn.b3)}}</span>
+            &nbsp;•&nbsp;
+            <strong>5Y:</strong> Strateji <span class="${{(bn.s5||0)>=0?'pos':'neg'}}">${{fmtOptPct(bn.s5)}}</span> / Al-Tut <span class="${{(bn.b5||0)>=0?'pos':'neg'}}">${{fmtOptPct(bn.b5)}}</span>
+          </div>
+          <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">${{p.aciklama}}</div>
         </div>
         <div style="text-align:right;font-size:0.8rem;">
           <div style="color:var(--muted);font-size:0.7rem;">Kapanış</div>
@@ -1228,16 +1299,17 @@ function initHero() {{
   // Açık Pozisyon Kartları
   const openContainer = document.getElementById("openPositionsList");
   if (openList.length === 0) {{
-    openContainer.innerHTML = `<div class="card empty-state">Şu anda açık hisse pozisyonu bulunmuyor (<strong>%100 Nakit: ${{fmtTL(S.cash, 0)}}</strong>).<br><span style="font-size:0.78rem;">85 şampiyon hisseden yeni AL sinyali geldiğinde maksimum 5 slota kadar otomatik alım yapılır.</span></div>`;
+    openContainer.innerHTML = `<div class="card empty-state">Şu anda açık hisse pozisyonu bulunmuyor (<strong>%100 Nakit: ${{fmtTL(S.cash, 0)}}</strong>).<br><span style="font-size:0.78rem;">Alım yapıldığında ilgili hissenin seçili stratejisi ile <strong>3 Yıllık ve 5 Yıllık Strateji &amp; Al-Tut kazançları</strong> bu kartta gösterilir.</span></div>`;
   }} else {{
     openList.sort((a,b) => b.net_kz_yuzde - a.net_kz_yuzde);
     openContainer.innerHTML = openList.map(p => {{
       const cls = p.net_kz_yuzde >= 0 ? "pos" : "neg";
       const partBadge = p.part_done ? ` <span class="pill pill-warn">%50 Kâr Alındı</span>` : "";
+      const bn = getBench(p);
       return `<div class="pos-card">
         <div class="pos-top">
           <div>
-            <div class="pos-sym">${{p.sembol}} <span class="strat-tag">Grup ${{p.strateji_no}}</span>${{partBadge}}</div>
+            <div class="pos-sym">${{p.sembol}} <span class="strat-tag">${{p.strateji_adi}}</span>${{partBadge}}</div>
             <div class="pos-comp">${{p.sirket}}</div>
           </div>
           <div class="pos-pnl ${{cls}}">
@@ -1249,6 +1321,16 @@ function initHero() {{
           <div><div class="pg-lbl">Alış Tarihi / Gün</div><div class="pg-val">${{p.giris_tarihi}} (${{p.tutma_gun}}g)</div></div>
           <div><div class="pg-lbl">Maliyet → Güncel</div><div class="pg-val">${{fmtTL(p.giris_fiyati)}} → ${{fmtTL(p.son_fiyat)}}</div></div>
           <div><div class="pg-lbl">Pozisyon Değeri</div><div class="pg-val">${{fmtTL(p.guncel_deger_tl, 0)}}</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:0.75rem;">
+          <div style="background:rgba(15,23,42,0.55);padding:7px 10px;border-radius:10px;">
+            <div class="pg-lbl">3 Yıllık Geçmiş (Bu Strateji)</div>
+            <div style="margin-top:2px;">Strateji: <strong class="${{(bn.s3||0)>=0?'pos':'neg'}}">${{fmtOptPct(bn.s3)}}</strong> &nbsp;|&nbsp; Al-Tut: <strong class="${{(bn.b3||0)>=0?'pos':'neg'}}">${{fmtOptPct(bn.b3)}}</strong></div>
+          </div>
+          <div style="background:rgba(15,23,42,0.55);padding:7px 10px;border-radius:10px;">
+            <div class="pg-lbl">5 Yıllık Geçmiş (Bu Strateji)</div>
+            <div style="margin-top:2px;">Strateji: <strong class="${{(bn.s5||0)>=0?'pos':'neg'}}">${{fmtOptPct(bn.s5)}}</strong> &nbsp;|&nbsp; Al-Tut: <strong class="${{(bn.b5||0)>=0?'pos':'neg'}}">${{fmtOptPct(bn.b5)}}</strong></div>
+          </div>
         </div>
       </div>`;
     }}).join("");
@@ -1317,19 +1399,23 @@ function initTrades() {{
   const evs = [...(S.trade_events || [])].reverse();
   const tbody = document.getElementById("tradesBody");
   if (!evs.length) {{
-    tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Henüz gerçekleşen alım-satım işlemi bulunmuyor.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" class="empty-state">Henüz gerçekleşen alım-satım işlemi bulunmuyor.</td></tr>`;
     return;
   }}
   tbody.innerHTML = evs.map(e => {{
     const cls = e.islem_tipi === "ALIM" ? "pill-buy" : (e.islem_tipi.includes("SATIM") ? "pill-sell" : "pill-warn");
+    const bn = getBench(e);
     return `<tr>
       <td>${{e.tarih}}</td>
       <td><span class="pill ${{cls}}">${{e.islem_tipi}}</span></td>
       <td><strong>${{e.sembol}}</strong></td>
+      <td style="text-align:left;"><span class="strat-tag">${{e.strateji}}</span></td>
+      <td><span class="${{(bn.s3||0)>=0?'pos':'neg'}}"><strong>${{fmtOptPct(bn.s3)}}</strong></span> <span style="color:var(--muted)">/ ${{fmtOptPct(bn.b3)}}</span></td>
+      <td><span class="${{(bn.s5||0)>=0?'pos':'neg'}}"><strong>${{fmtOptPct(bn.s5)}}</strong></span> <span style="color:var(--muted)">/ ${{fmtOptPct(bn.b5)}}</span></td>
       <td>${{fmtTL(e.fiyat)}}</td>
       <td>${{e.tutar_tl > 0 ? fmtTL(e.tutar_tl, 0) : "-"}}</td>
       <td class="${{e.net_kz_yuzde>=0?'pos':'neg'}}">${{e.islem_tipi.includes("SATIM") ? fmtPct(e.net_kz_yuzde) : "-"}}</td>
-      <td style="text-align:left;color:var(--muted);font-size:0.75rem;">${{e.strateji}} • ${{e.not}}</td>
+      <td style="text-align:left;color:var(--muted);font-size:0.75rem;">${{e.not}}</td>
     </tr>`;
   }}).join("");
 }}
@@ -1356,8 +1442,9 @@ function renderRadar() {{
       <td><strong>${{fmtTL(r.fiyat)}}</strong></td>
       <td class="${{r.gunluk_degisim>=0?'pos':'neg'}}">${{fmtPct(r.gunluk_degisim)}}</td>
       <td style="text-align:left;"><span class="strat-tag">Grup ${{r.strateji_no}}</span> <span style="font-size:0.73rem;color:var(--muted);">${{r.strateji_adi.slice(3)}}</span></td>
+      <td><span class="${{(r.strat_3y||0)>=0?'pos':'neg'}}"><strong>${{fmtOptPct(r.strat_3y)}}</strong></span> <span style="color:var(--muted)">/ ${{fmtOptPct(r.altut_3y)}}</span></td>
+      <td><span class="${{(r.strat_5y||0)>=0?'pos':'neg'}}"><strong>${{fmtOptPct(r.strat_5y)}}</strong></span> <span style="color:var(--muted)">/ ${{fmtOptPct(r.altut_5y)}}</span></td>
       <td>${{r.oncelik_puani.toFixed(2)}}</td>
-      <td class="pos">+%${{r.backtest_getiri.toLocaleString("tr-TR")}}</td>
     </tr>`;
   }}).join("");
 }}
