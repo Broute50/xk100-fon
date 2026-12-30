@@ -1,8 +1,8 @@
 {
   "fund_name": "XK100 Şampiyonlar Fonu",
   "inception_date": "2026-12-29",
-  "last_processed_date": "2026-12-29",
-  "last_run_timestamp": "2026-12-30 14:55:44",
+  "last_processed_date": "2026-12-30",
+  "last_run_timestamp": "2026-12-30 14:57:51",
   "initial_capital": 1000000.0,
   "total_units": 1000000.0,
   "max_slots": 5,
@@ -27,11 +27,35 @@
       "birim_pay_fiyati": 1.0,
       "gunluk_degisim_yuzde": 0.0,
       "toplam_getiri_yuzde": 0.0
+    },
+    {
+      "tarih": "2026-12-30",
+      "kontrol_saati": "2026-12-30 14:57:51",
+      "alim_yapildi_mi": "HAYIR",
+      "satim_yapildi_mi": "HAYIR",
+      "islem_ozeti": "Alım veya satım yapılmadı (Sinyal yok / mevcut pozisyonlar korunuyor).",
+      "dolu_slot": "0 / 5",
+      "nakit_tl": 1000000.0,
+      "hisse_degeri_tl": 0.0,
+      "toplam_fon_degeri_tl": 1000000.0,
+      "birim_pay_fiyati": 1.0,
+      "gunluk_degisim_yuzde": 0.0,
+      "toplam_getiri_yuzde": 0.0
     }
   ],
   "nav_history": [
     {
       "date": "2026-12-29",
+      "nav": 1000000.0,
+      "cash": 1000000.0,
+      "invested": 0.0,
+      "unit_price": 1.0,
+      "daily_return_pct": 0.0,
+      "total_return_pct": 0.0,
+      "open_slots": 0
+    },
+    {
+      "date": "2026-12-30",
       "nav": 1000000.0,
       "cash": 1000000.0,
       "invested": 0.0,
