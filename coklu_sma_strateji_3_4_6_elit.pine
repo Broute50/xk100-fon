@@ -1,0 +1,239 @@
+//@version=5
+strategy("XK100 Şampiyonlar Sistemi (Grup 3 • 4 • 6 Seçkin + Anomali)", overlay=true, initial_capital=1000000, default_qty_type=strategy.percent_of_equity, default_qty_value=95, commission_type=strategy.commission.percent, commission_value=0.1)
+
+// ==========================================
+// 1. GİRDİ (INPUT) AYARLARI
+// ==========================================
+grpSecim = "Aktif Strateji (Strateji Testi Sekmesi İçin)"
+aktifStrateji = input.string(
+     "4) 150 SMA Kesişim v2 (20-50-150)",
+     "Test Edilecek Strateji",
+     options=[
+         "3) 20 > 50 > 150 Dizilim",
+         "4) 150 SMA Kesişim v2 (20-50-150)",
+         "6) RSI 50 / RSI-EMA 150 (>50 Orta Bant)"
+     ],
+     group=grpSecim
+ )
+sadeceGunluk = input.bool(true, "Sadece Günlük (1G) Grafikte Çalıştır", group=grpSecim)
+
+grpSma = "SMA Periyotları (Grup 3 & Grup 4)"
+len20  = input.int(20,  "SMA 20",  minval=1, group=grpSma)
+len50  = input.int(50,  "SMA 50",  minval=1, group=grpSma)
+len150 = input.int(150, "SMA 150", minval=1, group=grpSma)
+
+grpS6 = "RSI 50 / RSI-Based EMA 150 Ayarları (Grup 6)"
+s6RsiLen  = input.int(50,     "RSI Uzunluğu", minval=1, group=grpS6)
+s6EmaLen  = input.int(150,    "RSI-Based EMA Uzunluğu", minval=1, group=grpS6)
+s6MidBand = input.float(50.0, "RSI Middle Band (Orta Bant)", step=0.5, group=grpS6)
+
+grpAnomali = "Anomali (Aşırı Hızlı Yükseliş) Uyarısı"
+anomaliKullan    = input.bool(true,  "Anomali Uyarısını Aktif Et", group=grpAnomali)
+sadecePozisyonda = input.bool(true,  "Sadece Açık Pozisyondayken Uyar", group=grpAnomali)
+zSkorEsik        = input.float(2.3,  "Z-Skor Eşiği (SMA 20 Sapması)", minval=1.0, step=0.1, group=grpAnomali)
+anomaliGun       = input.int(10,     "Hız Ölçüm Süresi (İşlem Günü)", minval=1, group=grpAnomali)
+hizEsik          = input.float(25.0, "Minimum Yükseliş Eşiği (%)", minval=5.0, step=1.0, group=grpAnomali)
+
+grpTablo = "Karşılaştırma Tablosu (Aç / Kapat)"
+tabloGoster = input.bool(true, "Karşılaştırma Tablosunu Göster", group=grpTablo)
+gosterS3    = input.bool(true, "Grup 3 (20-50-150 Dizilim)", group=grpTablo)
+gosterS4    = input.bool(true, "Grup 4 (150 SMA Kesişim v2)", group=grpTablo)
+gosterS6    = input.bool(true, "Grup 6 (RSI 50 / RSI-EMA 150)", group=grpTablo)
+
+// ==========================================
+// 2. HAREKETLİ ORTALAMALAR, RSI, KESİŞİM & ANOMALİ
+// ==========================================
+sma20  = ta.sma(close, len20)
+sma50  = ta.sma(close, len50)
+sma150 = ta.sma(close, len150)
+
+fiyat150Yukari = ta.crossover(close, sma150)
+fiyat150Asagi  = ta.crossunder(close, sma150)
+
+rsi50          = ta.rsi(close, s6RsiLen)
+rsiBasedEma150 = ta.ema(rsi50, s6EmaLen)
+rsiYukariKesis = ta.crossover(rsi50, rsiBasedEma150)
+rsiAsagiKesis  = ta.crossunder(rsi50, rsiBasedEma150)
+
+is1D       = timeframe.isdaily and timeframe.multiplier == 1
+zamanUygun = not sadeceGunluk or is1D
+
+std20      = ta.stdev(close, len20)
+zSkor      = (not na(std20) and std20 > 0) ? (close - sma20) / std20 : 0.0
+hizYuzde   = (not na(close[anomaliGun]) and close[anomaliGun] > 0) ? ((close - close[anomaliGun]) / close[anomaliGun]) * 100.0 : 0.0
+anomaliHam = zamanUygun and (zSkor >= zSkorEsik) and (hizYuzde >= hizEsik)
+
+// ==========================================
+// 3. SEÇKİN ÜÇ STRATEJİNİN (3 - 4 - 6) AL / SAT KOŞULLARI
+// ==========================================
+// Grup 3: 20 > 50 > 150 Dizilim
+s3Al  = zamanUygun and (sma20 > sma50) and (sma50 > sma150)
+s3Sat = zamanUygun and not s3Al
+
+// Grup 4: 150 SMA Kesişim v2 (Kör Noktalar Giderilmiş)
+s4AlKosul1 = (sma20 > sma50) and (sma50 < sma150) and fiyat150Yukari
+s4AlKosul2 = (sma20 < sma50) and (sma150 > sma50) and (fiyat150Yukari or close > sma150)
+s4AlKosul3 = (sma50 >= sma150) and (sma20 > sma50) and (close > sma150)
+s4Al       = zamanUygun and (s4AlKosul1 or s4AlKosul2 or s4AlKosul3)
+s4Sat      = zamanUygun and (sma50 > sma20) and (fiyat150Asagi or close < sma150) and (close < sma20)
+
+// Grup 6: RSI 50 / RSI-Based EMA 150 (>50 Orta Bant)
+s6Al  = zamanUygun and rsiYukariKesis and (rsiBasedEma150 > s6MidBand)
+s6Sat = zamanUygun and rsiAsagiKesis
+
+// ==========================================
+// 4. SEÇİLİ STRATEJİ İÇİN RESMİ EMİRLER
+// ==========================================
+bool aktifAl = switch aktifStrateji
+    "3) 20 > 50 > 150 Dizilim"          => s3Al
+    "4) 150 SMA Kesişim v2 (20-50-150)" => s4Al
+    => s6Al
+
+bool aktifSat = switch aktifStrateji
+    "3) 20 > 50 > 150 Dizilim"          => s3Sat
+    "4) 150 SMA Kesişim v2 (20-50-150)" => s4Sat
+    => s6Sat
+
+alEmri  = aktifAl and strategy.position_size == 0
+satEmri = aktifSat and strategy.position_size > 0
+
+if alEmri
+    strategy.entry("AL", strategy.long)
+
+if strategy.position_size > 0 and satEmri
+    strategy.close("AL", comment="SAT")
+
+anomaliAktif = anomaliKullan and anomaliHam and (not sadecePozisyonda or strategy.position_size > 0)
+anomaliTetik = anomaliAktif and not anomaliAktif[1]
+
+if anomaliTetik
+    alert("ANOMALİ UYARISI (" + syminfo.ticker + "): Z-Skor=" + str.tostring(zSkor, "#.2") + ", " + str.tostring(anomaliGun) + "G Artış=%" + str.tostring(hizYuzde, "#.1"), alert.freq_once_per_bar_close)
+
+// ==========================================
+// 5. ARKA PLAN CANLI KARŞILAŞTIRMA MOTORU (3 - 4 - 6)
+// ==========================================
+simGuncelle(bool inPos, float entryPx, float eq, int trd, int win, bool alPrev, bool satPrev, float kom) =>
+    bool  _inPos   = inPos
+    float _entryPx = entryPx
+    float _eq      = eq
+    int   _trd     = trd
+    int   _win     = win
+
+    if not _inPos and alPrev
+        _inPos   := true
+        _entryPx := open
+        _eq      := _eq * (1.0 - kom)
+    else if _inPos and satPrev
+        _inPos   := false
+        float oran = _entryPx > 0 ? (open / _entryPx) : 1.0
+        _eq      := _eq * oran * (1.0 - kom)
+        _trd     += 1
+        if (open * (1.0 - kom)) > (_entryPx * (1.0 + kom))
+            _win += 1
+
+    [_inPos, _entryPx, _eq, _trd, _win]
+
+komisyon = 0.001
+
+var bool  p3 = false
+var float e3 = na
+var float q3 = 100.0
+var int   t3 = 0
+var int   w3 = 0
+[p3_n, e3_n, q3_n, t3_n, w3_n] = simGuncelle(p3, e3, q3, t3, w3, s3Al[1] == true, s3Sat[1] == true, komisyon)
+p3 := p3_n, e3 := e3_n, q3 := q3_n, t3 := t3_n, w3 := w3_n
+
+var bool  p4 = false
+var float e4 = na
+var float q4 = 100.0
+var int   t4 = 0
+var int   w4 = 0
+[p4_n, e4_n, q4_n, t4_n, w4_n] = simGuncelle(p4, e4, q4, t4, w4, s4Al[1] == true, s4Sat[1] == true, komisyon)
+p4 := p4_n, e4 := e4_n, q4 := q4_n, t4 := t4_n, w4 := w4_n
+
+var bool  p6 = false
+var float e6 = na
+var float q6 = 100.0
+var int   t6 = 0
+var int   w6 = 0
+[p6_n, e6_n, q6_n, t6_n, w6_n] = simGuncelle(p6, e6, q6, t6, w6, s6Al[1] == true, s6Sat[1] == true, komisyon)
+p6 := p6_n, e6 := e6_n, q6 := q6_n, t6 := t6_n, w6 := w6_n
+
+// ==========================================
+// 6. GRAFİK ÇİZİMLERİ
+// ==========================================
+plot(sma20,  title="SMA 20",  color=color.orange, linewidth=1)
+plot(sma50,  title="SMA 50",  color=color.blue,   linewidth=2)
+plot(sma150, title="SMA 150", color=color.red,    linewidth=2)
+
+plot(rsi50,          title="RSI 50",      color=color.purple, display=display.data_window)
+plot(rsiBasedEma150, title="RSI-EMA 150", color=color.teal,   display=display.data_window)
+
+bgcolor(anomaliAktif ? color.new(color.orange, 82) : (strategy.position_size > 0 ? color.new(color.green, 90) : na))
+plotshape(alEmri,  title="AL",  style=shape.triangleup,   location=location.belowbar, color=color.green, size=size.small, text="AL")
+plotshape(satEmri, title="SAT", style=shape.triangledown, location=location.abovebar, color=color.red,   size=size.small, text="SAT")
+
+plotshape(anomaliTetik, title="ANOMALİ Başlangıcı", style=shape.labeldown, location=location.abovebar, color=color.orange, textcolor=color.black, size=size.small, text="ANOMALİ")
+plotshape(anomaliAktif and not anomaliTetik, title="ANOMALİ Devam", style=shape.circle, location=location.abovebar, color=color.orange, size=size.tiny)
+
+// ==========================================
+// 7. SAĞ ÜST KARŞILAŞTIRMA PANOSU (GRUP 3 - 4 - 6)
+// ==========================================
+var table pano = table.new(position.top_right, 4, 6, border_width=1, border_color=color.new(color.gray, 60))
+
+satirYaz(table tbl, int r, string ad, float getiri, int islem, int basari, string durumTxt, bool acikPoz, bool enIyi, bool secili) =>
+    string onEk     = secili ? "▶ " : ""
+    string basariTx = islem > 0 ? str.tostring((basari * 100.0) / islem, "#.0") + "%" : "-"
+    color  satirBg  = enIyi ? color.new(color.green, 70) : (secili ? color.new(color.blue, 75) : color.new(color.black, 25))
+    color  getiriCl = getiri >= 0 ? color.lime : color.red
+
+    table.cell(tbl, 0, r, onEk + ad, text_color=color.white, bgcolor=satirBg, text_size=size.small, text_halign=text.align_left)
+    table.cell(tbl, 1, r, (getiri >= 0 ? "+" : "") + str.tostring(getiri, "#.0") + "%", text_color=getiriCl, bgcolor=satirBg, text_size=size.small)
+    table.cell(tbl, 2, r, str.tostring(islem) + " (" + basariTx + ")", text_color=color.white, bgcolor=satirBg, text_size=size.small)
+    table.cell(tbl, 3, r, durumTxt, text_color=acikPoz ? color.lime : color.silver, bgcolor=satirBg, text_size=size.small)
+
+if barstate.islast
+    table.clear(pano, 0, 0, 3, 5)
+    if tabloGoster
+        if not zamanUygun
+            table.cell(pano, 0, 0, "UYARI: Grafik 1G değil! (" + timeframe.period + ")", text_color=color.white, bgcolor=color.red, text_size=size.small)
+        else if na(sma150)
+            table.cell(pano, 0, 0, "UYARI: 150 barlık veri yok!", text_color=color.white, bgcolor=color.orange, text_size=size.small)
+        else
+            float r3 = (p3 and e3 > 0 ? q3 * (close / e3) : q3) - 100.0
+            float r4 = (p4 and e4 > 0 ? q4 * (close / e4) : q4) - 100.0
+            float r6 = (p6 and e6 > 0 ? q6 * (close / e6) : q6) - 100.0
+
+            float maxR = -999999.0
+            if gosterS3
+                maxR := math.max(maxR, r3)
+            if gosterS4
+                maxR := math.max(maxR, r4)
+            if gosterS6 and not na(rsiBasedEma150)
+                maxR := math.max(maxR, r6)
+
+            color baslikBg = color.new(color.navy, 15)
+            table.cell(pano, 0, 0, "Seçkin Sistem (▶)", text_color=color.white, bgcolor=baslikBg, text_size=size.small)
+            table.cell(pano, 1, 0, "Getiri",            text_color=color.white, bgcolor=baslikBg, text_size=size.small)
+            table.cell(pano, 2, 0, "İşlem (Başarı)",    text_color=color.white, bgcolor=baslikBg, text_size=size.small)
+            table.cell(pano, 3, 0, "Durum",             text_color=color.white, bgcolor=baslikBg, text_size=size.small)
+
+            int satir = 1
+            if gosterS3
+                satirYaz(pano, satir, "3) 20-50-150 Dizilim",  r3, t3, w3, p3 ? "AÇIK" : "NAKİT", p3, r3 == maxR, aktifStrateji == "3) 20 > 50 > 150 Dizilim")
+                satir += 1
+            if gosterS4
+                satirYaz(pano, satir, "4) 150 SMA Kesişim v2", r4, t4, w4, p4 ? "AÇIK" : "NAKİT", p4, r4 == maxR, aktifStrateji == "4) 150 SMA Kesişim v2 (20-50-150)")
+                satir += 1
+            if gosterS6
+                string d6 = na(rsiBasedEma150) ? "VERİ YOK" : (p6 ? "AÇIK" : "NAKİT")
+                satirYaz(pano, satir, "6) RSI50 / EMA150",     r6, t6, w6, d6, p6, (not na(rsiBasedEma150)) and r6 == maxR, aktifStrateji == "6) RSI 50 / RSI-EMA 150 (>50 Orta Bant)")
+                satir += 1
+
+            if anomaliKullan
+                color anmBg = anomaliAktif ? color.new(color.orange, 15) : color.new(color.black, 30)
+                color anmTx = anomaliAktif ? color.black : color.silver
+                table.cell(pano, 0, satir, "Anomali Monitörü", text_color=anmTx, bgcolor=anmBg, text_size=size.small, text_halign=text.align_left)
+                table.cell(pano, 1, satir, "Z: " + str.tostring(zSkor, "#.2"), text_color=anmTx, bgcolor=anmBg, text_size=size.small)
+                table.cell(pano, 2, satir, str.tostring(anomaliGun) + "G: " + (hizYuzde >= 0 ? "+" : "") + str.tostring(hizYuzde, "#.1") + "%", text_color=anmTx, bgcolor=anmBg, text_size=size.small)
+                table.cell(pano, 3, satir, anomaliAktif ? "⚠ ANOMALİ" : "NORMAL", text_color=anomaliAktif ? color.black : color.lime, bgcolor=anmBg, text_size=size.small)

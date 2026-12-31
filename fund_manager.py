@@ -6,7 +6,7 @@ XK100 Şampiyonlar Fonu — Günlük Sanal Fon Yöneticisi & Mobil Web (PWA) Ür
 - Başlangıç Kasası     : 1,000,000.00 TL (1,000,000.0 adet pay -> 1.000000 TL birim pay fiyatı)
 - Maksimum Açık Hisse  : Aynı anda en fazla 5 hisse (her boş slota kalan nakdin eşit payı)
 - Komisyon             : %0.1 (BIST standart binde 1 alış/satış komisyonu)
-- Hisse & Strateji     : 85 kârlı XK100 hissesi, her biri kendi Şampiyon Stratejisiyle (Grup 1..6)
+- Hisse & Strateji     : 59 safkan XK100 şampiyonu, Sadece Grup 3, 4 v2 ve 6 ("3 Büyükler")
 - Bölünme Koruması     : Bedelsiz/temettü fiyat düzeltmelerinde açık pozisyon adet/maliyetini otomatik uyarlar
 - Çıktı                : docs/index.html (GitHub Pages + Mobil Ana Ekran PWA uyumlu tek dosya web uygulaması)
 """
@@ -398,7 +398,7 @@ def update_fund_ledger(reset: bool = False) -> Tuple[Dict[str, Any], List[Dict[s
                 "kontrol_saati": now_str,
                 "alim_yapildi_mi": "HAYIR (Fon Kuruluş Günü)",
                 "satim_yapildi_mi": "HAYIR",
-                "islem_ozeti": f"Fon 1.000.000 ₺ nakit ile kuruldu; 85 şampiyon hisse tarandı.{pend_note}",
+                "islem_ozeti": f"Fon 1.000.000 ₺ nakit ile kuruldu; {len(universe_map)} şampiyon hisse (Grup 3-4-6) tarandı.{pend_note}",
                 "dolu_slot": f"0 / {MAX_SLOTS}",
                 "nakit_tl": round(INITIAL_CAPITAL, 2),
                 "hisse_degeri_tl": 0.0,
@@ -987,7 +987,7 @@ def render_pwa_files(state: Dict[str, Any], radar_rows: List[Dict[str, Any]]) ->
       <div class="brand-logo">XK5</div>
       <div>
         <div class="brand-title" id="fundTitle">XK100 Şampiyonlar Fonu</div>
-        <div class="brand-sub">6 Strateji Hibrit • Maks. 5 Hisse</div>
+        <div class="brand-sub">Grup 3 • 4 • 6 Seçkin Sistem (59 Hisse) • Maks. 5 Alım</div>
       </div>
     </div>
     <div class="sync-pill">
@@ -1120,23 +1120,20 @@ def render_pwa_files(state: Dict[str, Any], radar_rows: List[Dict[str, Any]]) ->
     </div>
   </div>
 
-  <!-- SEKME 4: 85 ŞAMPİYON HİSSE SİNYAL RADARI -->
+  <!-- SEKME 4: 59 ŞAMPİYON HİSSE SİNYAL RADARI -->
   <div id="tab-radar" class="tab-pane">
     <div class="section-title">
-      <span>📡 85 Şampiyon Hisse Sinyal Radarı</span>
+      <span>📡 59 Şampiyon Hisse Sinyal Radarı (Grup 3 • 4 • 6)</span>
       <span style="font-size:0.75rem;color:var(--muted);" id="radarCountTxt"></span>
     </div>
     <div class="filter-row">
-      <input type="text" id="radarSearch" placeholder="Hisse ara (ASELS, TUPRS, VAKKO)...">
+      <input type="text" id="radarSearch" placeholder="Hisse ara (ASELS, TUPRS, VAKKO, BLUME)...">
       <select id="radarFilter">
-        <option value="ALL">Tüm 85 Hisse</option>
+        <option value="ALL">Tüm 59 Şampiyon Hisse</option>
         <option value="NEAR_OR_BUY">⚡ Yeni AL &amp; Sinyale Çok Yakınlar</option>
-        <option value="1">Grup 1 (Fiyat+10-20-50-150)</option>
-        <option value="2">Grup 2 (10-20-50-150)</option>
-        <option value="3">Grup 3 (20-50-150)</option>
-        <option value="4">Grup 4 (150 SMA Kesişim v2)</option>
-        <option value="5">Grup 5 (150 SMA + Kısmi Kâr)</option>
-        <option value="6">Grup 6 (RSI 50 / EMA 150)</option>
+        <option value="3">Grup 3: 20 &gt; 50 &gt; 150 Dizilim (16 Hisse)</option>
+        <option value="4">Grup 4: 150 SMA Kesişim v2 (27 Hisse)</option>
+        <option value="6">Grup 6: RSI 50 / EMA 150 &gt; 50 (16 Hisse)</option>
       </select>
     </div>
     <div class="card">

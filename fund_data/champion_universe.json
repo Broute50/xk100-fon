@@ -288,18 +288,6 @@
     "oncelik_puani": 3.842
   },
   {
-    "sembol": "ESCOM",
-    "sirket": "Escort Teknoloji Yatirim A.S.",
-    "sektor": "Electronic Technology",
-    "strateji_no": 2,
-    "strateji_adi": "2) 10 > 20 > 50 > 150 Dizilim",
-    "backtest_getiri_yuzde": 506.94,
-    "backtest_sharpe": 1.22,
-    "backtest_max_dd_yuzde": -40.55,
-    "backtest_pf": 2.47,
-    "oncelik_puani": 3.823
-  },
-  {
     "sembol": "EGPRO",
     "sirket": "Ege Profil Ticaret ve Sanayi A.S.",
     "sektor": "Process Industries",
@@ -394,18 +382,6 @@
     "backtest_max_dd_yuzde": -55.53,
     "backtest_pf": 3.82,
     "oncelik_puani": 3.307
-  },
-  {
-    "sembol": "POLHO",
-    "sirket": "Polisan Holding AS",
-    "sektor": "Process Industries",
-    "strateji_no": 2,
-    "strateji_adi": "2) 10 > 20 > 50 > 150 Dizilim",
-    "backtest_getiri_yuzde": 1190.3,
-    "backtest_sharpe": 0.64,
-    "backtest_max_dd_yuzde": -45.51,
-    "backtest_pf": 2.57,
-    "oncelik_puani": 3.237
   },
   {
     "sembol": "BMSTL",
@@ -516,30 +492,6 @@
     "oncelik_puani": 2.79
   },
   {
-    "sembol": "FZLGY",
-    "sirket": "FUZUL GAYRIMENKUL YATIRIM ORTAKLIGI A.S.",
-    "sektor": "Consumer Durables",
-    "strateji_no": 2,
-    "strateji_adi": "2) 10 > 20 > 50 > 150 Dizilim",
-    "backtest_getiri_yuzde": 67.41,
-    "backtest_sharpe": 1.02,
-    "backtest_max_dd_yuzde": -35.76,
-    "backtest_pf": 2.0,
-    "oncelik_puani": 2.716
-  },
-  {
-    "sembol": "AVPGY",
-    "sirket": "Avrupakent Gayrimenkul Yatirim Ortakligi SA",
-    "sektor": "Finance",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 23.8,
-    "backtest_sharpe": 0.97,
-    "backtest_max_dd_yuzde": -9.19,
-    "backtest_pf": 99.99,
-    "oncelik_puani": 2.716
-  },
-  {
     "sembol": "FORMT",
     "sirket": "FORMET METAL VE CAM SANAYI A.S.",
     "sektor": "Non-Energy Minerals",
@@ -562,18 +514,6 @@
     "backtest_max_dd_yuzde": -30.06,
     "backtest_pf": 5.7,
     "oncelik_puani": 2.705
-  },
-  {
-    "sembol": "NTGAZ",
-    "sirket": "Naturelgaz Sanayi Ve Ticaret A.S.",
-    "sektor": "Utilities",
-    "strateji_no": 2,
-    "strateji_adi": "2) 10 > 20 > 50 > 150 Dizilim",
-    "backtest_getiri_yuzde": 243.52,
-    "backtest_sharpe": 0.91,
-    "backtest_max_dd_yuzde": -57.13,
-    "backtest_pf": 1.63,
-    "oncelik_puani": 2.697
   },
   {
     "sembol": "NATEN",
@@ -612,18 +552,6 @@
     "oncelik_puani": 2.565
   },
   {
-    "sembol": "CVKMD",
-    "sirket": "CVK MADEN ISLETMELERI SANAYI VE TICARET A.S",
-    "sektor": "Non-Energy Minerals",
-    "strateji_no": 2,
-    "strateji_adi": "2) 10 > 20 > 50 > 150 Dizilim",
-    "backtest_getiri_yuzde": 92.34,
-    "backtest_sharpe": 0.82,
-    "backtest_max_dd_yuzde": -35.56,
-    "backtest_pf": 6.63,
-    "oncelik_puani": 2.56
-  },
-  {
     "sembol": "BASGZ",
     "sirket": "Baskent Dogalgaz Dagitim Gayrimenkul Yatirim Ortakligi AS",
     "sektor": "Utilities",
@@ -634,18 +562,6 @@
     "backtest_max_dd_yuzde": -32.14,
     "backtest_pf": 7.01,
     "oncelik_puani": 2.55
-  },
-  {
-    "sembol": "KARSN",
-    "sirket": "Karsan Otomotiv Sanayii ve Ticaret A.S.",
-    "sektor": "Producer Manufacturing",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 104.6,
-    "backtest_sharpe": 0.65,
-    "backtest_max_dd_yuzde": -27.57,
-    "backtest_pf": 3.61,
-    "oncelik_puani": 2.52
   },
   {
     "sembol": "TUREX",
@@ -684,30 +600,6 @@
     "oncelik_puani": 2.269
   },
   {
-    "sembol": "PETKM",
-    "sirket": "Petkim Petrokimya Holding Anonim Sirketi",
-    "sektor": "Process Industries",
-    "strateji_no": 1,
-    "strateji_adi": "1) Fiyat > 10 > 20 > 50 > 150",
-    "backtest_getiri_yuzde": 59.78,
-    "backtest_sharpe": 0.57,
-    "backtest_max_dd_yuzde": -22.69,
-    "backtest_pf": 2.0,
-    "oncelik_puani": 2.249
-  },
-  {
-    "sembol": "DOFRB",
-    "sirket": "DOF Robotik Sanayi Anonim Sirketi",
-    "sektor": "Producer Manufacturing",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 17.54,
-    "backtest_sharpe": 0.9,
-    "backtest_max_dd_yuzde": -21.43,
-    "backtest_pf": 99.99,
-    "oncelik_puani": 2.235
-  },
-  {
     "sembol": "BUCIM",
     "sirket": "Bursa Cimento Fabrikasi A.S.",
     "sektor": "Non-Energy Minerals",
@@ -718,54 +610,6 @@
     "backtest_max_dd_yuzde": -52.52,
     "backtest_pf": 2.32,
     "oncelik_puani": 2.228
-  },
-  {
-    "sembol": "SDTTR",
-    "sirket": "SDT Uzay ve Savunma Teknolojileri A.S.",
-    "sektor": "Electronic Technology",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 39.28,
-    "backtest_sharpe": 0.56,
-    "backtest_max_dd_yuzde": -16.21,
-    "backtest_pf": 99.99,
-    "oncelik_puani": 2.179
-  },
-  {
-    "sembol": "LMKDC",
-    "sirket": "Limak Dogu Anadolu Cimento Sanayi Ve Ticaret AS",
-    "sektor": "Non-Energy Minerals",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 28.69,
-    "backtest_sharpe": 0.68,
-    "backtest_max_dd_yuzde": -18.79,
-    "backtest_pf": 5.71,
-    "oncelik_puani": 2.17
-  },
-  {
-    "sembol": "EREGL",
-    "sirket": "Eregli Demir Ve Celik Fabrikalari T.A.S.",
-    "sektor": "Non-Energy Minerals",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 63.08,
-    "backtest_sharpe": 0.56,
-    "backtest_max_dd_yuzde": -27.44,
-    "backtest_pf": 3.52,
-    "oncelik_puani": 2.163
-  },
-  {
-    "sembol": "KOCMT",
-    "sirket": "Koc Metalurji AS",
-    "sektor": "Non-Energy Minerals",
-    "strateji_no": 2,
-    "strateji_adi": "2) 10 > 20 > 50 > 150 Dizilim",
-    "backtest_getiri_yuzde": 34.31,
-    "backtest_sharpe": 0.65,
-    "backtest_max_dd_yuzde": -23.53,
-    "backtest_pf": 2.52,
-    "oncelik_puani": 2.108
   },
   {
     "sembol": "CWENE",
@@ -792,18 +636,6 @@
     "oncelik_puani": 2.034
   },
   {
-    "sembol": "BIENY",
-    "sirket": "Bien Yapi Urunleri Sanayi Turizm Ve Ticaret Anonim Sirketi",
-    "sektor": "Non-Energy Minerals",
-    "strateji_no": 2,
-    "strateji_adi": "2) 10 > 20 > 50 > 150 Dizilim",
-    "backtest_getiri_yuzde": 22.34,
-    "backtest_sharpe": 0.53,
-    "backtest_max_dd_yuzde": -15.56,
-    "backtest_pf": 2.49,
-    "oncelik_puani": 1.901
-  },
-  {
     "sembol": "IHLAS",
     "sirket": "Ihlas Holding A.S.",
     "sektor": "Finance",
@@ -816,90 +648,6 @@
     "oncelik_puani": 1.874
   },
   {
-    "sembol": "FORTE",
-    "sirket": "FORTE BILGI ILETISIM TEKNOLOJILERI VE SAVUNMA SANAYI A.S.",
-    "sektor": "Technology Services",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 18.82,
-    "backtest_sharpe": 0.54,
-    "backtest_max_dd_yuzde": -14.67,
-    "backtest_pf": 99.99,
-    "oncelik_puani": 1.861
-  },
-  {
-    "sembol": "TARKM",
-    "sirket": "Tarkim Bitki Koruma Sanayi ve Ticaret A.S.",
-    "sektor": "Process Industries",
-    "strateji_no": 2,
-    "strateji_adi": "2) 10 > 20 > 50 > 150 Dizilim",
-    "backtest_getiri_yuzde": 21.35,
-    "backtest_sharpe": 0.52,
-    "backtest_max_dd_yuzde": -15.97,
-    "backtest_pf": 3.44,
-    "oncelik_puani": 1.859
-  },
-  {
-    "sembol": "OBAMS",
-    "sirket": "Oba Makarnacilik Sanayi Ve Ticaret A. S.",
-    "sektor": "Consumer Non-Durables",
-    "strateji_no": 1,
-    "strateji_adi": "1) Fiyat > 10 > 20 > 50 > 150",
-    "backtest_getiri_yuzde": 15.98,
-    "backtest_sharpe": 0.58,
-    "backtest_max_dd_yuzde": -15.87,
-    "backtest_pf": 2.09,
-    "oncelik_puani": 1.827
-  },
-  {
-    "sembol": "KZBGY",
-    "sirket": "KIZILBUK GAYRIMENKUL YATIRIM ORTAKLIGI A.S.",
-    "sektor": "Finance",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 38.09,
-    "backtest_sharpe": 0.42,
-    "backtest_max_dd_yuzde": -32.64,
-    "backtest_pf": 2.55,
-    "oncelik_puani": 1.627
-  },
-  {
-    "sembol": "ISDMR",
-    "sirket": "Iskenderun Demir ve Celik AS",
-    "sektor": "Non-Energy Minerals",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 30.23,
-    "backtest_sharpe": 0.38,
-    "backtest_max_dd_yuzde": -24.95,
-    "backtest_pf": 2.24,
-    "oncelik_puani": 1.62
-  },
-  {
-    "sembol": "HRKET",
-    "sirket": "Hareket Proje Tasimaciligi ve Yuk Muhendisligi AS",
-    "sektor": "Transportation",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 19.68,
-    "backtest_sharpe": 0.48,
-    "backtest_max_dd_yuzde": -23.56,
-    "backtest_pf": 2.43,
-    "oncelik_puani": 1.612
-  },
-  {
-    "sembol": "SRVGY",
-    "sirket": "Servet Gayrimenkul Yatirim Ortakligi AS",
-    "sektor": "Finance",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 38.01,
-    "backtest_sharpe": 0.4,
-    "backtest_max_dd_yuzde": -36.34,
-    "backtest_pf": 1.66,
-    "oncelik_puani": 1.522
-  },
-  {
     "sembol": "LOGO",
     "sirket": "Logo Yazilim Sanayi ve Ticaret A.S.",
     "sektor": "Technology Services",
@@ -910,30 +658,6 @@
     "backtest_max_dd_yuzde": -36.54,
     "backtest_pf": 1.24,
     "oncelik_puani": 1.289
-  },
-  {
-    "sembol": "KATMR",
-    "sirket": "Katmerciler Arac Ustu Ekipman Sanayi ve Ticaret A.S.",
-    "sektor": "Producer Manufacturing",
-    "strateji_no": 2,
-    "strateji_adi": "2) 10 > 20 > 50 > 150 Dizilim",
-    "backtest_getiri_yuzde": 33.8,
-    "backtest_sharpe": 0.36,
-    "backtest_max_dd_yuzde": -44.12,
-    "backtest_pf": 1.35,
-    "oncelik_puani": 1.255
-  },
-  {
-    "sembol": "IMASM",
-    "sirket": "IMAS Makina Sanayi Anonim Sirketi",
-    "sektor": "Producer Manufacturing",
-    "strateji_no": 5,
-    "strateji_adi": "5) 150 SMA + Kısmi Kâr (%20'de %50) / Anomali",
-    "backtest_getiri_yuzde": 21.41,
-    "backtest_sharpe": 0.33,
-    "backtest_max_dd_yuzde": -32.37,
-    "backtest_pf": 3.12,
-    "oncelik_puani": 1.247
   },
   {
     "sembol": "BERA",
@@ -970,42 +694,6 @@
     "backtest_max_dd_yuzde": -16.23,
     "backtest_pf": 1.7,
     "oncelik_puani": 1.068
-  },
-  {
-    "sembol": "MOPAS",
-    "sirket": "Mopas Marketcilik Gida Sanayi Ve Ticaret A.S.",
-    "sektor": "Retail Trade",
-    "strateji_no": 2,
-    "strateji_adi": "2) 10 > 20 > 50 > 150 Dizilim",
-    "backtest_getiri_yuzde": 6.49,
-    "backtest_sharpe": 0.34,
-    "backtest_max_dd_yuzde": -18.9,
-    "backtest_pf": 1.57,
-    "oncelik_puani": 1.038
-  },
-  {
-    "sembol": "GLRMK",
-    "sirket": "Gulermak Agir Sanayi Insaat Ve Taahhut A.S.",
-    "sektor": "Industrial Services",
-    "strateji_no": 1,
-    "strateji_adi": "1) Fiyat > 10 > 20 > 50 > 150",
-    "backtest_getiri_yuzde": 2.17,
-    "backtest_sharpe": 0.18,
-    "backtest_max_dd_yuzde": -14.76,
-    "backtest_pf": 1.18,
-    "oncelik_puani": 0.494
-  },
-  {
-    "sembol": "SURGY",
-    "sirket": "Sur Tatil Evleri Gayrimenkul Yatirim Ortakligi A.S.",
-    "sektor": "Finance",
-    "strateji_no": 1,
-    "strateji_adi": "1) Fiyat > 10 > 20 > 50 > 150",
-    "backtest_getiri_yuzde": 1.76,
-    "backtest_sharpe": 0.13,
-    "backtest_max_dd_yuzde": -14.1,
-    "backtest_pf": 1.11,
-    "oncelik_puani": 0.37
   },
   {
     "sembol": "AKFYE",
